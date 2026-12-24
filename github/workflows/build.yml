@@ -1,0 +1,41 @@
+
+name: Build Noor Alhuda APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'noor_alhuda_flutter_source_v2.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: |
+          mkdir source
+          unzip -o noor_alhuda_flutter_source_v2.zip -d source
+          find source -name pubspec.yaml
+
+      - name: Build APK
+        run: |
+          PROJECT=$(dirname "$(find source -name pubspec.yaml | head -n 1)")
+          cd "$PROJECT"
+          flutter pub get
+          flutter build apk --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Noor-Alhuda-APK
+          path: source/**/build/app/outputs/flutter-apk/app-release.apk
