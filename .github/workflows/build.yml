@@ -46,6 +46,11 @@ jobs:
           fi
           echo "path=$PROJECT" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare Android
+        working-directory: ${{ steps.project.outputs.path }}
+        run: |
+          flutter create --platforms=android .
+
       - name: Build APK
         working-directory: ${{ steps.project.outputs.path }}
         run: |
