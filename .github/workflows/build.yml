@@ -28,7 +28,14 @@ jobs:
         run: |
           mkdir -p source
           unzip -o noor_alhuda_flutter_source_v2.zip -d source
-
+      - name: Inspect project files
+        run: |
+          echo "Project files:"
+          find source -name pubspec.yaml
+          echo "Android folders:"
+          find source -type d -name android
+          echo "Gradle files:"
+          find source -name build.gradle -o -name build.gradle.kts
       - name: Locate Flutter project
         id: project
         run: |
