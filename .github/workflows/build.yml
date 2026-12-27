@@ -4,7 +4,9 @@ name: Build Noor Alhuda APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    paths:
+      - 'noor_alhuda_fixed_source.zip'
+      - '.github/workflows/build.yml'
 
 permissions:
   contents: read
@@ -25,25 +27,38 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Check source
+      - name: Extract source
         run: |
-          test -f pubspec.yaml
-          test -f lib/main.dart
+          mkdir -p extracted
+          unzip -q noor_alhuda_fixed_source.zip -d extracted
 
-      - name: Generate Android files
+      - name: Find project
         run: |
+          FILE=$(find extracted -name pubspec.yaml -print -quit)
+          test -n "$FILE"
+          DIR=$(dirname "$FILE")
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          test -f "$DIR/lib/main.dart"
+
+      - name: Prepare Android
+        run: |
+          cd "$PROJECT_DIR"
           if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
             flutter create --platforms=android .
           fi
 
-      - name: Get dependencies
-        run: flutter pub get
+      - name: Get packages
+        run: |
+          cd "$PROJECT_DIR"
+          flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          cd "$PROJECT_DIR"
+          flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Noor-Alhuda-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
