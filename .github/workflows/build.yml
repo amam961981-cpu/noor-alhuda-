@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'noor_alhuda_fixed_source.zip'
+      - 'noor_alhuda_fixed_source(1).zip'
       - '.github/workflows/build.yml'
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
       - name: Extract source
         run: |
           mkdir -p extracted
-          unzip -q noor_alhuda_fixed_source.zip -d extracted
+          unzip -q noor_alhuda_fixed_source(1).zip -d extracted
 
       - name: Find project
         run: |
